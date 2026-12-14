@@ -2752,10 +2752,10 @@ const APP_LOGIN_COPY = {
   },
 };
 const moduleConnectionCopy = {
-  en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', connection: 'Connection details', host: 'Host', port: 'Port', user: 'Username', password: 'Default password', failed: 'Connection details are unavailable', close: 'Close'},
-  'pt-BR': {mosquitto: 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', mosquittoNote: 'O uso de memória aumenta com a quantidade de dispositivos conectados e mensagens na fila.', connection: 'Dados de conexão', host: 'Servidor', port: 'Porta', user: 'Usuário', password: 'Senha padrão', failed: 'Os dados de conexão não estão disponíveis', close: 'Fechar'},
-  ar: {mosquitto: 'وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.', mosquittoNote: 'يزداد استخدام الذاكرة مع عدد الأجهزة المتصلة والرسائل في قائمة الانتظار.', connection: 'بيانات الاتصال', host: 'الخادم', port: 'المنفذ', user: 'اسم المستخدم', password: 'كلمة المرور الافتراضية', failed: 'بيانات الاتصال غير متاحة', close: 'إغلاق'},
-  ru: {mosquitto: 'Брокер MQTT для Home Assistant, Zigbee2MQTT и других устройств умного дома.', mosquittoNote: 'Потребление памяти растёт с числом подключённых устройств и сообщений в очереди.', connection: 'Данные подключения', host: 'Сервер', port: 'Порт', user: 'Имя пользователя', password: 'Пароль по умолчанию', failed: 'Данные подключения недоступны', close: 'Закрыть'},
+  en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', connection: 'Connection details', host: 'Host', port: 'Port', user: 'Username', password: 'Default password', failed: 'Connection details are unavailable', close: 'Close', openTailscale: 'Open via Tailscale', changePassword: 'Change password', newPassword: 'New password', confirmPassword: 'Confirm password', save: 'Save password', cancel: 'Cancel', changed: 'Password changed; the module is restarting with it.', passwordHint: 'Use 12–128 letters, digits or symbols; spaces are not allowed. The module restarts with the new password.', errPassword: 'Use 12–128 letters, digits or symbols without spaces', errMismatch: 'Passwords do not match'},
+  'pt-BR': {mosquitto: 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', mosquittoNote: 'O uso de memória aumenta com a quantidade de dispositivos conectados e mensagens na fila.', connection: 'Dados de conexão', host: 'Servidor', port: 'Porta', user: 'Usuário', password: 'Senha padrão', failed: 'Os dados de conexão não estão disponíveis', close: 'Fechar', openTailscale: 'Abrir pelo Tailscale', changePassword: 'Alterar senha', newPassword: 'Nova senha', confirmPassword: 'Confirmar senha', save: 'Salvar senha', cancel: 'Cancelar', changed: 'Senha alterada; o módulo está reiniciando com ela.', passwordHint: 'Use de 12 a 128 letras, números ou símbolos; espaços não são permitidos. O módulo reinicia com a nova senha.', errPassword: 'Use de 12 a 128 letras, números ou símbolos sem espaços', errMismatch: 'As senhas não coincidem'},
+  ar: {mosquitto: 'وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.', mosquittoNote: 'يزداد استخدام الذاكرة مع عدد الأجهزة المتصلة والرسائل في قائمة الانتظار.', connection: 'بيانات الاتصال', host: 'الخادم', port: 'المنفذ', user: 'اسم المستخدم', password: 'كلمة المرور الافتراضية', failed: 'بيانات الاتصال غير متاحة', close: 'إغلاق', openTailscale: 'فتح عبر Tailscale', changePassword: 'تغيير كلمة المرور', newPassword: 'كلمة المرور الجديدة', confirmPassword: 'تأكيد كلمة المرور', save: 'حفظ كلمة المرور', cancel: 'إلغاء', changed: 'تم تغيير كلمة المرور؛ تُعاد الوحدة التشغيل بها.', passwordHint: 'استخدم من 12 إلى 128 حرفًا أو رقمًا أو رمزًا؛ لا تُسمح المسافات. تُعاد الوحدة التشغيل بكلمة المرور الجديدة.', errPassword: 'استخدم من 12 إلى 128 حرفًا أو رقمًا أو رمزًا دون مسافات', errMismatch: 'كلمتا المرور غير متطابقتين'},
+  ru: {mosquitto: 'Брокер MQTT для Home Assistant, Zigbee2MQTT и других устройств умного дома.', mosquittoNote: 'Потребление памяти растёт с числом подключённых устройств и сообщений в очереди.', connection: 'Данные подключения', host: 'Сервер', port: 'Порт', user: 'Имя пользователя', password: 'Пароль по умолчанию', failed: 'Данные подключения недоступны', close: 'Закрыть', openTailscale: 'Открыть через Tailscale', changePassword: 'Изменить пароль', newPassword: 'Новый пароль', confirmPassword: 'Подтвердите пароль', save: 'Сохранить пароль', cancel: 'Отмена', changed: 'Пароль изменён; модуль перезапускается с ним.', passwordHint: 'Используйте 12–128 букв, цифр или символов; пробелы не допускаются. Модуль перезапустится с новым паролем.', errPassword: 'Используйте 12–128 букв, цифр или символов без пробелов', errMismatch: 'Пароли не совпадают'},
 };
 // Apps whose first-run wizard makes the first visitor the administrator (setupNotice in apps.json).
 const setupNoticeCopy = {
@@ -2865,9 +2865,42 @@ async function showModuleConnection(id) {
   const dialog = $('#modal'), form = $('#modalForm');
   form.innerHTML = `<div lang="${locale}"><div class="dlg-head"><h3 id="modalTitle">${esc(copy.connection)}</h3></div>
     <div class="dlg-body"><dl>${details.map(([label, value]) => `<dt>${esc(label)}</dt><dd class="mono">${esc(value)}</dd>`).join('')}</dl></div>
-    <div class="dlg-foot"><button class="btn primary" value="cancel">${esc(copy.close)}</button></div></div>`;
+    <div class="dlg-foot">${connection.rotatable ? `<button class="btn" type="button" data-act="changeConnectionPassword" data-id="${esc(id)}">${icon('key')}${esc(copy.changePassword)}</button>` : ''}<button class="btn primary" value="cancel">${esc(copy.close)}</button></div></div>`;
   dialog.onclose = () => form.replaceChildren();
   dialog.showModal();
+}
+// Rotating replaces the generated password and restarts the module, so keep it in the same dialog.
+function showConnectionPassword(id) {
+  const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale];
+  const dialog = $('#modal'), form = $('#modalForm');
+  form.innerHTML = `<div lang="${locale}"${locale === 'ar' ? ' dir="rtl"' : ''}><div class="dlg-head"><h3 id="modalTitle">${esc(copy.changePassword)}</h3></div>
+    <div class="dlg-body">
+      <p class="hint">${esc(copy.passwordHint)}</p>
+      <label class="field">${esc(copy.newPassword)}<input name="password" type="password" required minlength="12" maxlength="128" pattern="[!-~]{12,128}" autocomplete="new-password" spellcheck="false"></label>
+      <label class="field">${esc(copy.confirmPassword)}<input name="confirmPassword" type="password" required minlength="12" maxlength="128" pattern="[!-~]{12,128}" autocomplete="new-password" spellcheck="false"></label>
+      <div class="notice bad hidden" role="alert" id="dlgError"></div>
+    </div>
+    <div class="dlg-foot"><button class="btn primary" value="ok">${esc(copy.save)}</button><button class="btn" type="button" data-act="dlgCancel">${esc(copy.cancel)}</button></div></div>`;
+  const err = $('#dlgError', form);
+  const showError = message => { err.innerHTML = icon('alert') + '<span></span>'; $('span', err).textContent = message; err.classList.remove('hidden'); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const f = form.elements, password = f.password.value, confirmPassword = f.confirmPassword.value;
+    err.classList.add('hidden');
+    if (password.length < 12 || password.length > 128 || /[^!-~]/.test(password)) { showError(copy.errPassword); return; }
+    if (password !== confirmPassword) { showError(copy.errMismatch); return; }
+    const ok = $('.dlg-foot .btn.primary', form);
+    ok.disabled = true;
+    try {
+      await api(`modules/${encodeURIComponent(id)}/change-password`, {method: 'POST', body: {password, confirmPassword}});
+      toast(copy.changed);
+      dialog.close('ok');
+    } catch (x) { showError(x.message || String(x)); }
+    finally { ok.disabled = false; }
+  };
+  dialog.onclose = () => { form.onsubmit = null; form.replaceChildren(); };
+  const first = form.querySelector('input');
+  if (first && !narrowScreen.matches) first.focus();
 }
 // Generated logins (apps.json notice.fields) are masked in the polled module list; this fetches the real text on demand.
 async function showModuleNotice(id) {
@@ -3694,6 +3727,15 @@ async function minecraftSettings() {
   else await minecraftSaveServer(server, outcome.values);
 }
 
+// The card's alternative to a LAN Open: an app published over Tailscale keeps working from anywhere.
+function appTailscaleUrl(id) {
+  const ts = typeof findMod === 'function' ? findMod('tailscale') : null;
+  const t = ts?.tailscale, st = t?.status || {};
+  if (st.state !== 'Running' || !st.dnsName) return null;
+  const route = (st.routes || []).find(r => r.app === id);
+  if (!route) return null;
+  return `https://${st.dnsName}${route.listen === 443 ? '' : ':' + route.listen}`;
+}
 function modCard(x) {
   const busy = modules.job.running;
   const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale], mcCopy = minecraftServerCopy[locale];
@@ -3708,6 +3750,7 @@ function modCard(x) {
   if (x.storageLabel) chips.push(`<span class="chip" title="${esc(x.storageDir || 'Inside the app')}">${icon('disk')}<span class="ellipsis">${esc(x.storageLabel)}: ${esc(x.storageDir || 'inside the app')}</span></span>`);
   const needsLogin = x.installed && x.enabled && x.state === 'running' && !!x.loginSetup?.pending;
   const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ssh' && x.id !== 'ai' && x.openable !== false && !needsLogin;
+  const tailscaleUrl = x.kind === 'app' && x.installed && x.enabled && x.state === 'running' && !needsLogin ? appTailscaleUrl(x.id) : null;
   return `<div class="card mod">
     <div class="mod-head">
       ${moduleAvatar(x.id)}
@@ -3732,6 +3775,7 @@ function modCard(x) {
       ${x.id === 'solver' && x.enabled ? `<button class="btn ghost sm" data-act="logs" data-svc="solver" data-name="${esc(x.name)}">${icon('logs')}Logs</button>` : ''}
       ${needsLogin ? `<button class="btn primary sm" lang="${locale}" data-act="setupAppLogin" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('key')}${esc(loginCopy.button)}</button>` : ''}
       ${openable ? `<a class="btn sm" href="${appUrl(x.port)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}
+      ${tailscaleUrl ? `<a class="btn sm" href="${esc(tailscaleUrl)}" target="_blank" rel="noopener" lang="${locale}">${icon('external')}${esc(copy.openTailscale)}</a>` : ''}
       ${x.hasLoginNotice ? `<button class="btn sm" lang="${locale}" data-act="modNotice" data-id="${esc(x.id)}">${esc(copy.connection)}</button>` : ''}
       ${x.hasConnection ? `<button class="btn sm" lang="${locale}" data-act="modConnection" data-id="${esc(x.id)}">${esc(copy.connection)}</button>` : ''}
       ${x.id === 'minecraft' && x.installed && x.server && !x.server.eula ? `<button class="btn primary sm" lang="${locale}" data-act="mcEula">${icon('shield')}${esc(mcCopy.eula)}</button>` : ''}
@@ -3905,7 +3949,7 @@ const tailscaleServeCopy = {
     appRoutes: 'App HTTPS addresses',
     appRoutesHint: 'Tailnet keeps an app private on your tailnet at https://<host>:<port>; Public publishes it on the internet with Funnel on port 8443 or 10000. Homedroid restores these routes after every restart and update. Public makes the app reachable by anyone on the internet. Only choose it for apps with their own login.',
     confirmPublicTitle: 'Publish to the internet?', confirmPublicText: 'Anyone on the internet will be able to reach: %1. Only continue if each app has its own login.', confirmPublic: 'Make public', cancel: 'Cancel',
-    optOff: 'Off', optTailnet: 'Tailnet', optFunnel: 'Public (Funnel)',
+    optOff: 'Off', optTailnet: 'Tailnet', optFunnel: 'Public (Funnel)', tailnetOnly: 'Tailnet only',
     publicChip: 'Public', tailnetChip: 'Tailnet',
     vpnConflictOut: 'Another VPN app on this phone (probably the Tailscale app) is using tailnet address %1. Homedroid\'s services are not reachable at that address. Turn off the other app\'s VPN, or sign in to Homedroid\'s Tailscale module and use its own address.',
     vpnConflictIn: 'Another VPN app on this phone (probably the Tailscale app) is using tailnet address %1. Homedroid\'s services are only reachable at Homedroid\'s own Tailscale address, not at that one. Turn off the other app\'s VPN to avoid mix-ups.',
@@ -3915,7 +3959,7 @@ const tailscaleServeCopy = {
     appRoutes: 'Endereços HTTPS dos apps',
     appRoutesHint: 'Tailnet mantém o app privado na sua tailnet em https://<host>:<porta>; Público publica o app na internet pelo Funnel, na porta 8443 ou 10000. O Homedroid restaura essas rotas após cada reinício e atualização. Público deixa o app acessível a qualquer pessoa na internet. Escolha essa opção apenas para apps com login próprio.',
     confirmPublicTitle: 'Publicar na internet?', confirmPublicText: 'Qualquer pessoa na internet poderá acessar: %1. Continue apenas se cada app tiver login próprio.', confirmPublic: 'Tornar público', cancel: 'Cancelar',
-    optOff: 'Desligado', optTailnet: 'Tailnet', optFunnel: 'Público (Funnel)',
+    optOff: 'Desligado', optTailnet: 'Tailnet', optFunnel: 'Público (Funnel)', tailnetOnly: 'Somente Tailnet',
     publicChip: 'Público', tailnetChip: 'Tailnet',
     vpnConflictOut: 'Outro app de VPN neste celular (provavelmente o app Tailscale) está usando o endereço de tailnet %1. Os serviços do Homedroid não respondem nesse endereço. Desative a VPN do outro app ou entre no módulo Tailscale do Homedroid e use o endereço dele.',
     vpnConflictIn: 'Outro app de VPN neste celular (provavelmente o app Tailscale) está usando o endereço de tailnet %1. Os serviços do Homedroid só respondem no endereço Tailscale do próprio Homedroid, não nesse. Desative a VPN do outro app para evitar confusão.',
@@ -3925,7 +3969,7 @@ const tailscaleServeCopy = {
     appRoutes: 'عناوين HTTPS للتطبيقات',
     appRoutesHint: 'يُبقي Tailnet التطبيق خاصًا داخل شبكتك على https://<host>:<port>؛ و«عام» ينشر التطبيق على الإنترنت عبر Funnel على المنفذ 8443 أو 10000. يعيد Homedroid إنشاء هذه المسارات بعد كل إعادة تشغيل أو تحديث. «عام» يجعل التطبيق متاحًا لأي شخص على الإنترنت. اختره فقط للتطبيقات التي لها تسجيل دخول خاص بها.',
     confirmPublicTitle: 'النشر على الإنترنت؟', confirmPublicText: 'سيتمكن أي شخص على الإنترنت من الوصول إلى: %1. تابع فقط إذا كان لكل تطبيق تسجيل دخول خاص به.', confirmPublic: 'جعله عامًا', cancel: 'إلغاء',
-    optOff: 'إيقاف', optTailnet: 'Tailnet', optFunnel: 'عام (Funnel)',
+    optOff: 'إيقاف', optTailnet: 'Tailnet', optFunnel: 'عام (Funnel)', tailnetOnly: 'Tailnet فقط',
     publicChip: 'عام', tailnetChip: 'Tailnet',
     vpnConflictOut: 'يستخدم تطبيق VPN آخر على هذا الهاتف (على الأرجح تطبيق Tailscale) عنوان tailnet ‏%1. خدمات Homedroid غير متاحة على هذا العنوان. أوقف VPN في التطبيق الآخر، أو سجّل الدخول إلى وحدة Tailscale في Homedroid واستخدم عنوانها الخاص.',
     vpnConflictIn: 'يستخدم تطبيق VPN آخر على هذا الهاتف (على الأرجح تطبيق Tailscale) عنوان tailnet ‏%1. خدمات Homedroid متاحة فقط على عنوان Tailscale الخاص بـ Homedroid وليس على هذا العنوان. أوقف VPN في التطبيق الآخر لتجنب الالتباس.',
@@ -3935,7 +3979,7 @@ const tailscaleServeCopy = {
     appRoutes: 'HTTPS-адреса приложений',
     appRoutesHint: 'Tailnet держит приложение приватным в вашей tailnet на https://<host>:<port>; «Публичный» публикует его в интернете через Funnel на порту 8443 или 10000. Homedroid восстанавливает эти маршруты после каждого перезапуска и обновления. «Публичный» делает приложение доступным любому в интернете. Выбирайте его только для приложений со своим логином.',
     confirmPublicTitle: 'Опубликовать в интернете?', confirmPublicText: 'Доступ из интернета получит: %1. Продолжайте, только если у каждого приложения есть свой логин.', confirmPublic: 'Сделать публичным', cancel: 'Отмена',
-    optOff: 'Выключено', optTailnet: 'Tailnet', optFunnel: 'Публичный (Funnel)',
+    optOff: 'Выключено', optTailnet: 'Tailnet', optFunnel: 'Публичный (Funnel)', tailnetOnly: 'Только Tailnet',
     publicChip: 'Публичный', tailnetChip: 'Tailnet',
     vpnConflictOut: 'Другое VPN-приложение на этом телефоне (вероятно, приложение Tailscale) использует адрес tailnet %1. Службы Homedroid по этому адресу недоступны. Отключите VPN в другом приложении или войдите в модуле Tailscale в Homedroid и используйте его собственный адрес.',
     vpnConflictIn: 'Другое VPN-приложение на этом телефоне (вероятно, приложение Tailscale) использует адрес tailnet %1. Службы Homedroid доступны только по собственному адресу Tailscale в Homedroid, а не по этому. Отключите VPN в другом приложении, чтобы избежать путаницы.',
@@ -3981,11 +4025,15 @@ function tailscaleDialog(turnOn) {
   // Every installed app with a port of its own can get an https address (issue #120).
   const locale = moduleConnectionLocale(), copy = tailscaleServeCopy[locale] || tailscaleServeCopy.en;
   const routeApps = (modules?.apps || []).filter(a => a.installed && a.port);
-  const routeMode = a => (t.appRoutes || {})[a.id] || 'off';
+  const routeMode = a => {
+    const saved = (t.appRoutes || {})[a.id] || 'off';
+    // A blocked app may stay on the tailnet, but an old saved Funnel route is forced back off.
+    return saved === 'funnel' && a.funnelAllowed === false ? 'off' : saved;
+  };
   const routeRow = a => {
     const mode = routeMode(a), opt = (value, label) => `<option value="${value}"${mode === value ? ' selected' : ''}>${esc(label)}</option>`;
-    return `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--text-sm)"><span>${esc(a.name)}</span>
-      <select name="route_${esc(a.id)}">${opt('off', copy.optOff)}${opt('tailnet', copy.optTailnet)}${opt('funnel', copy.optFunnel)}</select></label>`;
+    return `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--text-sm)"><span>${esc(a.name)}${a.funnelAllowed === false ? `<br><span class="hint">${esc(copy.tailnetOnly)}</span>` : ''}</span>
+      <select name="route_${esc(a.id)}">${opt('off', copy.optOff)}${opt('tailnet', copy.optTailnet)}${a.funnelAllowed === false ? '' : opt('funnel', copy.optFunnel)}</select></label>`;
   };
   form.innerHTML = `
     <div class="dlg-head"><h3 id="modalTitle">${turnOn ? 'Turn on Tailscale' : 'Tailscale settings'}</h3><button type="button" class="btn ghost sm" data-act="guide" data-id="tailscale">${icon('book')}Setup guide</button></div>
@@ -5414,6 +5462,7 @@ const ACT = {
   toggleJob(b) { const el = b.closest('#jobBox, #depJob'); el._open = !el.querySelector('pre'); el._html = null; refresh(); },
   install(b) { const x = findMod(b.dataset.id); run(api(`modules/${x.id}/install`, {method: 'POST'}), `Installing ${x.name}`); },
   modConnection: b => showModuleConnection(b.dataset.id),
+  changeConnectionPassword: b => showConnectionPassword(b.dataset.id),
   modNotice: b => showModuleNotice(b.dataset.id),
   dismissSetupNotice: b => run(api(`modules/${encodeURIComponent(b.dataset.id)}/dismiss-setup-notice`, {method: 'POST'}), ''),
   async updateMod(b) {

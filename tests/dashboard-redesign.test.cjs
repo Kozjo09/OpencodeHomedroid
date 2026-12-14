@@ -59,6 +59,81 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   dialog.onclose();
   assert.equal(form.innerHTML, '');
 });
+test('a rotatable connection offers Change password, validates it, and posts the rotation', async () => {
+  const start = script.indexOf('// ---- Modules');
+  const end = script.indexOf('const findMod =', start);
+  const requests = [], toasts = [];
+  const err = {innerHTML: '', classList: {add() {}, remove() {}}}, span = {textContent: ''};
+  const okButton = {disabled: false};
+  const form = {innerHTML: '', elements: {password: {value: ''}, confirmPassword: {value: ''}},
+    querySelector: () => null, replaceChildren() { this.innerHTML = ''; }};
+  const dialog = {showModal() { this.open = true; }, close(value) { this.returnValue = value; this.onclose?.(); }};
+  const ctx = vm.createContext({
+    esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '<svg/>', badge: () => '', GUIDES: {},
+    hostFor: () => '127.0.0.1', toast: message => toasts.push(message), navigator: {language: 'en'},
+    narrowScreen: {matches: true},
+    api: async (path, options) => {
+      requests.push({path, options});
+      if (path.endsWith('/connection')) return {port: 4096, username: 'opencode', password: 'old-secret', rotatable: true};
+      if (options?.body?.password === 'ServerRejected123!') throw new Error('Could not update the password');
+      return {};
+    },
+    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form
+      : selector === '#dlgError' ? err : selector === 'span' && root === err ? span : selector === '.dlg-foot .btn.primary' ? okButton : null,
+  });
+  vm.runInContext(script.slice(start, end), ctx);
+
+  await vm.runInContext(`showModuleConnection('opencode')`, ctx);
+  assert.match(form.innerHTML, /data-act="changeConnectionPassword" data-id="opencode"/);
+  assert.match(form.innerHTML, /Change password/);
+  assert.match(form.innerHTML, /old-secret/);
+
+  vm.runInContext(`showConnectionPassword('opencode')`, ctx);
+  assert.match(form.innerHTML, /name="password"/);
+  assert.match(form.innerHTML, /Cancel/);
+  assert.doesNotMatch(form.innerHTML, /undefined/);
+
+  const submit = () => form.onsubmit({preventDefault() {}});
+  form.elements.password.value = 'short'; form.elements.confirmPassword.value = 'short';
+  await submit();
+  assert.equal(requests.filter(r => r.path.endsWith('/change-password')).length, 0);
+  assert.equal(span.textContent, 'Use 12–128 letters, digits or symbols without spaces');
+
+  form.elements.password.value = 'NewPassword123!'; form.elements.confirmPassword.value = 'NewPassword124!';
+  await submit();
+  assert.equal(requests.filter(r => r.path.endsWith('/change-password')).length, 0);
+  assert.equal(span.textContent, 'Passwords do not match');
+
+  form.elements.password.value = 'ServerRejected123!'; form.elements.confirmPassword.value = 'ServerRejected123!';
+  await submit();
+  assert.equal(span.textContent, 'Could not update the password');
+  assert.equal(okButton.disabled, false);
+
+  form.elements.password.value = 'NewPassword123!'; form.elements.confirmPassword.value = 'NewPassword123!';
+  await submit();
+  const post = requests.filter(r => r.path.endsWith('/change-password')).at(-1);
+  assert.equal(post.path, 'modules/opencode/change-password');
+  assert.equal(post.options.method, 'POST');
+  assert.deepEqual({...post.options.body}, {password: 'NewPassword123!', confirmPassword: 'NewPassword123!'});
+  assert.deepEqual(toasts, ['Password changed; the module is restarting with it.']);
+});
+
+test('module connection copy keeps every key translated in all dashboard locales', () => {
+  const start = script.indexOf('const moduleConnectionCopy =');
+  const end = script.indexOf('// Apps whose first-run wizard', start);
+  const ctx = vm.createContext({});
+  vm.runInContext(script.slice(start, end) + '\nthis.copy = moduleConnectionCopy;', ctx);
+  const en = ctx.copy.en;
+  for (const locale of ['pt-BR', 'ar', 'ru']) {
+    assert.deepEqual(Object.keys(ctx.copy[locale]).sort(), Object.keys(en).sort(), `${locale} keys must match English`);
+    for (const [key, value] of Object.entries(ctx.copy[locale])) {
+      assert.ok(value.trim().length > 0, `${locale}.${key} is empty`);
+    }
+    assert.notEqual(ctx.copy[locale].cancel, en.cancel, `${locale}.cancel must be translated`);
+    assert.notEqual(ctx.copy[locale].changePassword, en.changePassword, `${locale}.changePassword must be translated`);
+  }
+});
+
 test('a masked login notice gets a button that reads the real text on demand', async () => {
   const start = script.indexOf('// ---- Modules');
   const end = script.indexOf('const findMod =', start);
@@ -589,6 +664,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
     hostname: {value: '', oninput: null, focus() { this.focused = true; }}, authKey: {value: ''}, clearAuthKey: {checked: false},
     serve: {value: 'tailnet'}, exitNode: {checked: false}, routes: {value: ''}, tags: {value: ''}, proxy: {checked: false},
     route_vaultwarden: {value: 'tailnet'}, route_jellyfin: {value: 'off'}, route_filex: {value: 'funnel'},
+    route_opencode: {value: 'tailnet'},
   };
   const form = {innerHTML: '', elements, textContent: ''};
   const dialog = {returnValue: '', showModal() { this.open = true; }};
@@ -596,11 +672,12 @@ test('Tailscale settings list every installed app and save each app route', asyn
     {id: 'vaultwarden', name: 'Vaultwarden', installed: true, port: 8000},
     {id: 'jellyfin', name: 'Jellyfin', installed: true, port: 8096},
     {id: 'filex', name: 'Filex', installed: true, port: 8080},
+    {id: 'opencode', name: 'opencode', installed: true, port: 4096, funnelAllowed: false},
     {id: 'immich', name: 'Immich', installed: false, port: 2283},
     {id: 'camera', name: 'IPCam', installed: true, port: 0},
   ];
   const tailscale = {hostname: 'homedroid', hasAuthKey: false, exitNode: false, routes: '', tags: '', serve: 'tailnet',
-    proxy: false, proxyPort: 1055, appRoutes: {vaultwarden: 'tailnet', filex: 'funnel'}};
+    proxy: false, proxyPort: 1055, appRoutes: {vaultwarden: 'tailnet', filex: 'funnel', opencode: 'tailnet'}};
   const ctx = vm.createContext({
     esc: s => String(s ?? ''), icon: name => `<i-${name}/>`, navigator: {language: 'en-US'},
     moduleConnectionLocale: () => 'en',
@@ -615,13 +692,17 @@ test('Tailscale settings list every installed app and save each app route', asyn
   assert.match(form.innerHTML, /<select name="route_vaultwarden"><option value="off">Off<\/option><option value="tailnet" selected>Tailnet<\/option>/);
   assert.match(form.innerHTML, /<select name="route_filex"><option value="off">Off<\/option><option value="tailnet">Tailnet<\/option><option value="funnel" selected>Public \(Funnel\)<\/option>/);
   assert.match(form.innerHTML, /<select name="route_jellyfin"><option value="off" selected>Off<\/option>/);
+  assert.match(form.innerHTML, /<select name="route_opencode"><option value="off">Off<\/option><option value="tailnet" selected>Tailnet<\/option><\/select>/);
+  const opencodeRow = form.innerHTML.match(/<select name="route_opencode">[\s\S]*?<\/select>/)[0];
+  assert.doesNotMatch(opencodeRow, /funnel|Public/, 'a blocked app has no Funnel option');
+  assert.match(form.innerHTML, /opencode<br><span class="hint">Tailnet only<\/span>/);
   assert.doesNotMatch(form.innerHTML, /route_immich/, 'a route needs an installed app');
   assert.doesNotMatch(form.innerHTML, /route_camera/, 'a route needs an app with a port');
   assert.match(form.innerHTML, /Homedroid restores these routes after every restart and update/);
   dialog.returnValue = 'ok';
   dialog.onclose();
   // "off" is sent too, so switching a route off is saved like switching one on.
-  assert.deepEqual(JSON.parse(JSON.stringify((await body).appRoutes)), {vaultwarden: 'tailnet', jellyfin: 'off', filex: 'funnel'});
+  assert.deepEqual(JSON.parse(JSON.stringify((await body).appRoutes)), {vaultwarden: 'tailnet', jellyfin: 'off', filex: 'funnel', opencode: 'tailnet'});
 });
 
 test('the Tailscale card links each app route and warns about port conflicts', () => {
@@ -645,6 +726,29 @@ test('the Tailscale card links each app route and warns about port conflicts', (
   const quiet = ctx.tailscaleInfo({serve: 'tailnet', status: {state: 'Running', dnsName: 'homedroid.tail1234.ts.net',
     ips: [], peers: 0, peersOnline: 0, routes: [], serveWarnings: []}});
   assert.doesNotMatch(quiet, /Two routes share one address/);
+});
+
+test('a tailnet route gives a closed app an Open via Tailscale button', () => {
+  const start = script.indexOf('// ---- Modules');
+  const end = script.indexOf('const findMod =', start);
+  const app = {id: 'opencode', name: 'opencode', description: 'desc', port: 4096, kind: 'app', installed: true,
+    enabled: true, state: 'running', openable: false, hasConnection: true, update: {status: 'disabled'}};
+  const ctx = vm.createContext({
+    esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
+    icon: name => `<i-${name}/>`, badge: st => `<badge>${st}</badge>`, appUrl: p => `http://host:${p}`,
+    GUIDES: {}, tailscaleInfo: () => '', setHTML() {}, renderJob() {}, $: () => ({}), api: async () => ({}), node: null,
+    findMod: id => id === 'tailscale' ? {tailscale: {status: {state: 'Running', dnsName: 'homedroid.tail1234.ts.net',
+      routes: [{app: 'opencode', mode: 'tailnet', port: 4096, listen: 4096}]}}} : null,
+  });
+  vm.runInContext(script.slice(start, end) + '\nthis.exports = {modCard, setModules: m => { modules = m; }};', ctx);
+  ctx.exports.setModules({job: {running: false}, apps: [app]});
+  const card = ctx.exports.modCard(app);
+  assert.doesNotMatch(card, />Open</, 'the LAN Open would be plain HTTP and is not offered');
+  assert.match(card, /Open via Tailscale/);
+  assert.match(card, /href="https:\/\/homedroid\.tail1234\.ts\.net:4096"/);
+
+  ctx.findMod = id => id === 'tailscale' ? {tailscale: {status: {state: 'Running', dnsName: 'homedroid.tail1234.ts.net', routes: []}}} : null;
+  assert.doesNotMatch(ctx.exports.modCard(app), /Open via Tailscale/, 'no saved route means no link');
 });
 
 test('the app route copy is translated for every dashboard locale', () => {

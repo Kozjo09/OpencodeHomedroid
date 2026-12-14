@@ -454,6 +454,8 @@ class Dashboard(private val ctx: Context) {
                 .put("port", a.port)
                 .put("openable", a.openable)
                 .put("hasConnection", installed && a.connection != null)
+                .put("connectionRotatable", installed && a.connection?.rotatable == true)
+                .put("funnelAllowed", a.funnelAllowed)
                 .put("size", a.size)
                 .put("kind", "app")
                 .put("installed", installed)
@@ -805,7 +807,8 @@ class Dashboard(private val ctx: Context) {
         val connection = checkNotNull(app.connection)
         val password = connection.password(alpine.root, apps.dataDir(app))
             ?: return Response.error(404, "Default credentials are unavailable")
-        return Response.json(JSONObject().put("port", app.port).put("username", connection.username).put("password", password),
+        return Response.json(JSONObject().put("port", app.port).put("username", connection.username).put("password", password)
+                .put("rotatable", connection.rotatable),
             headers = mapOf("Cache-Control" to "no-store"))
     }
 
@@ -878,7 +881,7 @@ class Dashboard(private val ctx: Context) {
             return Response.ok()
         }
         val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
-        if (Jobs.running && action in setOf("install", "update", "remove", "clear", "setup-login")) return Response.error(409, "another install is running")
+        if (Jobs.running && action in setOf("install", "update", "remove", "clear", "setup-login", "change-password")) return Response.error(409, "another install is running")
         when (action) {
             "dismiss-setup-notice" -> {
                 if (!apps.isInstalled(app)) return Response.error(409, "${app.name} isn't installed")
@@ -903,12 +906,38 @@ class Dashboard(private val ctx: Context) {
                 ServerService.clearData(ctx, app, library)
             }
             "setup-login" -> return setupAppLogin(app, r)
+            "change-password" -> return changeModulePassword(app, r)
             "enable", "disable" -> {
                 cfg.setDisabled(app.id, action == "disable")
                 ServerService.reconcile(ctx)
             }
             else -> return Response.error(400, "unknown action $action")
         }
+        return Response.ok()
+    }
+
+    /** Replaces a module's generated login password and restarts only that module's daemons. */
+    private fun changeModulePassword(app: AppDef, r: Request): Response {
+        if (!apps.isInstalled(app)) return Response.error(409, "${app.name} isn't installed")
+        if (cfg.isDisabled(app.id)) return Response.error(409, "Turn ${app.name} on first")
+        val connection = app.connection?.takeIf { it.rotatable }
+            ?: return Response.error(400, "This module's password cannot be changed here")
+        val body = try {
+            r.json()
+        } catch (_: Exception) {
+            return Response.error(400, "Invalid request body")
+        }
+        val password = if (body.isNull("password")) "" else body.optString("password")
+        val confirm = if (body.isNull("confirmPassword")) "" else body.optString("confirmPassword")
+        if (password.length !in 12..128 || password.any { it !in '!'..'~' }) {
+            return Response.error(400, "Use 12–128 letters, digits or symbols; spaces are not allowed")
+        }
+        if (password != confirm) return Response.error(400, "Passwords do not match")
+        if (!SecretFileCore.write(alpine.root, apps.dataDir(app), connection.passwordPath, password)) {
+            return Response.error(500, "Could not update the password")
+        }
+        // The running server read the old value at start-up; restart only this module.
+        ServerService.reconcile(ctx, forceRestart = app.serviceNames)
         return Response.ok()
     }
 
@@ -1068,6 +1097,7 @@ class Dashboard(private val ctx: Context) {
                 TailscaleServeCore.parseRoutes(cfg.tailscaleAppRoutes),
                 apps.installed().filter { it.authSetup != null && !AppAuth.isLoginConfigured(apps, it) }
                     .associate { it.id to it.name },
+                apps.installed().filter { !it.funnelAllowed }.associate { it.id to it.name },
             )
             if (error != null) return Response.error(400, error)
             TailscaleServeCore.routesJson(appRouteList)

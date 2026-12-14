@@ -229,6 +229,34 @@ class TailscaleServeCoreTest {
     }
 
     @Test
+    fun aFunnelBlockedAppCanStayPrivateButNeverBePublished() {
+        val (allowed, error) = TailscaleServeCore.validateAppRoutes(
+            org.json.JSONObject().put("opencode", "tailnet").put("filex", "tailnet"),
+            mapOf("opencode" to 4096, "filex" to 8080),
+            emptyList(),
+            emptyMap(),
+            mapOf("opencode" to "opencode"),
+        )
+        assertNull(error)
+        assertEquals(listOf(
+            TailscaleServeCore.Route("filex", "tailnet", 8080, 8080),
+            TailscaleServeCore.Route("opencode", "tailnet", 4096, 4096),
+        ), allowed)
+
+        val (routes, blocked) = TailscaleServeCore.validateAppRoutes(
+            org.json.JSONObject().put("opencode", "funnel").put("filex", "funnel"),
+            mapOf("opencode" to 4096, "filex" to 8080),
+            emptyList(),
+            emptyMap(),
+            mapOf("opencode" to "opencode"),
+        )
+        assertEquals(emptyList<TailscaleServeCore.Route>(), routes)
+        assertEquals("opencode can only be opened inside your tailnet; public Funnel is not available for it", blocked)
+        assertEquals("opencode can only be opened inside your tailnet; public Funnel is not available for it",
+            TailscaleServeCore.funnelBlockedError("opencode"))
+    }
+
+    @Test
     fun aPendingLoginOnlyBlocksAppsThatAreActuallyRouted() {
         val (routes, error) = TailscaleServeCore.validateAppRoutes(
             org.json.JSONObject().put("audiobookshelf", "off").put("filex", "funnel"),

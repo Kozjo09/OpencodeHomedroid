@@ -537,11 +537,14 @@ to the AI provider you configure**, so treat access to it like a shell on the ph
 Homedroid has no login proxy in front of module pages, so opencode's own password is the lock:
 its server refuses every request without it. Homedroid generates a long random password on install
 (sign in as `opencode`; it is under Connection details, which needs your dashboard login) and keeps
-it out of the module settings and logs. The server also listens on `127.0.0.1` only and the card
-has no Open button, so nothing on your LAN can reach it directly. Loopback alone is not a boundary:
-Tailscale, tunnels and other apps on the phone reach `127.0.0.1` too, which is why the password
-matters. Reach it over the Tailscale card's **App HTTPS addresses** set to **Tailnet** for opencode,
-or through a private domain, and never set it to **Public** (Funnel).
+it out of the module settings and logs. Use **Change password** there to replace or reset it: use
+12–128 printable characters without spaces, and saving restarts only opencode with the new
+password. The server listens on `127.0.0.1` only, so the card never offers a plain LAN Open; once
+you add a Tailnet route, its **Open via Tailscale** button opens the private `https://…ts.net`
+address. Loopback alone is not a boundary: Tailscale, tunnels and other apps on the phone reach
+`127.0.0.1` too, which is why the password matters. Reach it over the Tailscale card's **App HTTPS
+addresses** set to **Tailnet** for opencode, or through a private domain, and never set it to
+**Public** (Funnel).
 
 The web interface asks for a provider and key on first use; keys stay in the module's data folder.
 Homedroid turns off opencode's free hosted models (so nothing is sent anywhere until you add a

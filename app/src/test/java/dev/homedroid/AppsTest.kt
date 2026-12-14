@@ -222,6 +222,8 @@ class AppsTest {
         assertEquals("2.5.1", opencode.update.target)
         assertEquals("opencode", opencode.connection?.username)
         assertEquals("/var/lib/opencode/.homedroid-password", opencode.connection?.passwordPath)
+        assertTrue("the dashboard may replace the generated password", opencode.connection?.rotatable == true)
+        assertFalse("opencode must never be published through Funnel", opencode.funnelAllowed)
         assertEquals("/srv/opencode", opencode.storagePath)
         val ocRun = opencode.run.joinToString(" ")
         assertTrue("opencode must listen on loopback only", ocRun.contains("--hostname 127.0.0.1"))

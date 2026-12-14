@@ -419,7 +419,9 @@ const FUNNEL_PORTS = [8443, 10000];
  */
 function tailscaleServeRoutes(p) {
   const saved = p.tailscale.appRoutes || {};
-  const wanted = p.apps.filter(a => a.installed && a.def.port > 0 && ['tailnet', 'funnel'].includes(saved[a.def.id]))
+  const wanted = p.apps.filter(a => a.installed && a.def.port > 0
+      && ['tailnet', 'funnel'].includes(saved[a.def.id])
+      && !(saved[a.def.id] === 'funnel' && a.def.funnel === false))
     .map(a => ({app: a.def.id, mode: saved[a.def.id], port: a.def.port}))
     .sort((x, y) => x.app.localeCompare(y.app));
   const taken = new Set([443, ...wanted.filter(r => r.mode === 'tailnet').map(r => r.port)]);
@@ -450,6 +452,11 @@ function saveAppRoutes(p, body) {
   const next = {};
   for (const [app, mode] of Object.entries(body || {})) {
     if (['tailnet', 'funnel'].includes(mode) && known.has(app)) next[app] = mode;
+  }
+  const blocked = Object.keys(next).sort().find(app => next[app] === 'funnel' && known.get(app).funnel === false);
+  if (blocked) {
+    const name = known.get(blocked).name;
+    return {routes: null, error: `${name} can only be opened inside your tailnet; public Funnel is not available for it`};
   }
   if (Object.values(next).filter(mode => mode === 'funnel').length > FUNNEL_PORTS.length) {
     return {routes: null, error: 'Only two public app routes fit (ports 8443 and 10000)'};
@@ -483,7 +490,9 @@ function modules(p) {
     const def = a.def;
     const shared = def.storage?.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === def.storage.shared).map(x => x.def.name) : [];
     const o = {id: def.id, name: def.name, description: def.description, port: def.port, openable: def.openable !== false, size: def.size || '', kind: 'app',
-      installed: a.installed, enabled: a.enabled, hasConnection: a.installed && !!def.connection, storageLabel: def.storage?.label ?? null, storageDir: a.storageDir, sharedWith: shared};
+      installed: a.installed, enabled: a.enabled, hasConnection: a.installed && !!def.connection,
+      connectionRotatable: a.installed && def.connection?.rotatable === true, funnelAllowed: def.funnel !== false,
+      storageLabel: def.storage?.label ?? null, storageDir: a.storageDir, sharedWith: shared};
     o.setupNotice = a.installed && !!def.setupNotice && !a.setupNoticeDismissed;
     if (a.installed) o.update = a.update || {status: 'unknown', installedVersion: null, availableVersion: null, error: null, checkedAt: Math.floor(now() / 1000)};
     if (a.installed && a.enabled && def.authSetup && a.loginPending) {

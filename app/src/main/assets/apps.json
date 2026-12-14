@@ -1161,6 +1161,7 @@
     "description": "AI coding agent with a web interface. It edits files and runs commands on this phone and sends your code to the AI provider you configure. Add your provider key in the web interface and keep the module private: open it over Tailscale HTTPS set to Tailnet (never Funnel) or a private domain, and sign in as opencode with the password under Connection details. Projects live in the Projects folder, which is only a default, not a sandbox.",
     "port": 4096,
     "openable": false,
+    "funnel": false,
     "size": "≈ 400 MB",
     "arches": [
       "arm64",
@@ -1197,7 +1198,8 @@
     },
     "connection": {
       "username": "opencode",
-      "passwordFile": "/var/lib/opencode/.homedroid-password"
+      "passwordFile": "/var/lib/opencode/.homedroid-password",
+      "rotatable": true
     }
   }
 ]

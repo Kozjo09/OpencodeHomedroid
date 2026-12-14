@@ -149,6 +149,21 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       a.setupNoticeDismissed = true;
       return ok;
     }
+    if (action === 'change-password') {
+      if (!a.def.connection?.rotatable) fail(400, "This module's password cannot be changed here");
+      if (!a.installed) fail(409, `${a.def.name} isn't installed`);
+      if (!a.enabled) fail(409, `Turn ${a.def.name} on first`);
+      if (p.job.running) fail(409, 'another install is running');
+      const password = b.password == null ? '' : String(b.password);
+      const confirm = b.confirmPassword == null ? '' : String(b.confirmPassword);
+      if (password.length < 12 || password.length > 128 || /[^!-~]/.test(password)) {
+        fail(400, 'Use 12–128 letters, digits or symbols; spaces are not allowed');
+      }
+      if (password !== confirm) fail(400, 'Passwords do not match');
+      a.connectionPassword = password;
+      F.serviceNames(a.def).forEach(n => F.bump(p, n, true));
+      return {ok: true};
+    }
     if (action === 'setup-login') {
       if (!a.def.authSetup) fail(400, `${a.def.name} does not support dashboard login setup`);
       if (!a.installed) fail(409, `${a.def.name} isn't installed`);
@@ -704,7 +719,8 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     }
     if (method === 'GET' && s[0] === 'modules' && s.length === 3 && s[2] === 'connection') {
       const a = need(p.apps.find(a => a.def.id === s[1] && a.installed && a.def.connection), 'No module connection details');
-      return send(res, {port: a.def.port, username: a.def.connection.username, password: 'mock-default-password'});
+      return send(res, {port: a.def.port, username: a.def.connection.username,
+        password: a.connectionPassword || 'mock-default-password', rotatable: a.def.connection.rotatable === true});
     }
     if (method === 'GET' && s[0] === 'modules' && s.length === 3 && s[2] === 'notice') {
       const a = need(p.apps.find(a => a.def.id === s[1] && a.installed && a.enabled && F.LOGIN_NOTICES[a.def.id]), 'No login details for this module');

@@ -414,7 +414,7 @@ test('Mosquitto keeps its connection credentials out of polled status', async t 
   const connection = await f.request(route);
   assert.equal(connection.status, 200);
   assert.equal(connection.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(connection.data, {port: 18830, username: 'homedroid', password: 'mock-default-password'});
+  assert.deepEqual(connection.data, {port: 18830, username: 'homedroid', password: 'mock-default-password', rotatable: false});
 });
 
 test('generated module logins are masked in polled status and read on demand', async t => {
@@ -447,7 +447,7 @@ test('n8n keeps its connection credentials out of polled status and serves them 
   const connection = await f.request(route);
   assert.equal(connection.status, 200);
   assert.equal(connection.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(connection.data, {port: 5678, username: 'admin@homedroid.local', password: 'mock-default-password'});
+  assert.deepEqual(connection.data, {port: 5678, username: 'admin@homedroid.local', password: 'mock-default-password', rotatable: false});
 });
 
 test('fireshare keeps its connection credentials out of polled status and serves them with no-store', async t => {
@@ -465,7 +465,7 @@ test('fireshare keeps its connection credentials out of polled status and serves
   const connection = await f.request(route);
   assert.equal(connection.status, 200);
   assert.equal(connection.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(connection.data, {port: 8010, username: 'admin', password: 'mock-default-password'});
+  assert.deepEqual(connection.data, {port: 8010, username: 'admin', password: 'mock-default-password', rotatable: false});
 });
 
 test('romm runs as one card over five supervised processes', async t => {
@@ -526,7 +526,32 @@ test('opencode installs as a closed card with a generated login and no Open butt
   await f.waitFor('modules', data => data.apps.find(a => a.id === 'opencode')?.state === 'running');
   const mod = (await f.request('modules')).data.apps.find(a => a.id === 'opencode');
   assert.equal(mod.hasConnection, true);
+  assert.equal(mod.connectionRotatable, true);
+  assert.equal(mod.funnelAllowed, false);
   assert.match(mod.description, /runs commands/);
+
+  // Its generated login may be replaced only through the rotatable connection.
+  const connection = (await f.request('modules/opencode/connection')).data;
+  assert.equal(connection.rotatable, true);
+  assert.equal(connection.password, 'mock-default-password');
+  const short = await f.request('modules/opencode/change-password', 'POST', {password: 'short', confirmPassword: 'short'});
+  assert.equal(short.status, 400);
+  const mismatch = await f.request('modules/opencode/change-password', 'POST', {password: 'NewPassword123!', confirmPassword: 'NewPassword124!'});
+  assert.equal(mismatch.status, 400);
+  const changed = await f.request('modules/opencode/change-password', 'POST', {password: 'NewPassword123!', confirmPassword: 'NewPassword123!'});
+  assert.equal(changed.status, 200);
+  assert.equal((await f.request('modules/opencode/connection')).data.password, 'NewPassword123!');
+
+  // The same dialog can save a private Tailscale route, but never a public Funnel one.
+  const funnel = await f.request('tailscale', 'POST', {appRoutes: {opencode: 'funnel'}});
+  assert.equal(funnel.status, 400);
+  assert.match(funnel.data.error, /opencode can only be opened inside your tailnet; public Funnel is not available for it/);
+  const tailnet = await f.request('tailscale', 'POST', {appRoutes: {opencode: 'tailnet', jellyfin: 'tailnet'}});
+  assert.equal(tailnet.status, 200);
+  assert.deepEqual((await f.request('tailscale')).data.appRoutes, {jellyfin: 'tailnet', opencode: 'tailnet'});
+  assert.deepEqual((await f.request('tailscale')).data.status.routes,
+    [{app: 'jellyfin', mode: 'tailnet', port: 8096, listen: 8096},
+      {app: 'opencode', mode: 'tailnet', port: 4096, listen: 4096}]);
 });
 test('mock serves a redacted plain-text diagnostics report as a download, for this phone and others', async t => {
   const {base, request} = await fixture(t);

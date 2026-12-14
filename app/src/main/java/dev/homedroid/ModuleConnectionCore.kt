@@ -2,9 +2,12 @@ package dev.homedroid
 
 import java.io.File
 import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /** Reads the generated default password explicitly, outside the polled module status. */
-class ModuleConnection(val username: String, val passwordPath: String) {
+class ModuleConnection(val username: String, val passwordPath: String, val rotatable: Boolean = false) {
     fun password(alpineRoot: File, appDataDir: File? = null): String? =
         SecretFileCore.read(alpineRoot, appDataDir, passwordPath, null)
 }
@@ -43,6 +46,47 @@ object SecretFileCore {
         val text = if (pattern == null) content.removeSuffix("\n")
         else pattern.find(content)?.groupValues?.getOrNull(1) ?: return null
         return text.takeIf { it.length in 1..128 && it.all { c -> c in '!'..'~' } }
+    }
+
+    /**
+     * Replaces a generated credential atomically, only through the same confined paths [read]
+     * accepts. The parent must exist; the target may be created, but never followed through a
+     * symlink. The file stays readable by its owner only (`0600`) and is never partially written.
+     */
+    fun write(alpineRoot: File, appDataDir: File?, path: String, value: String): Boolean {
+        if (value.length !in 1..128 || value.any { it !in '!'..'~' }) return false
+        return try {
+            val (base, rel) = if (path.startsWith("@data/")) {
+                (appDataDir ?: return false) to path.removePrefix("@data/")
+            } else {
+                alpineRoot to path.trimStart('/')
+            }
+            val root = base.canonicalFile
+            val parent = File(root, rel).canonicalFile.parentFile ?: return false
+            val file = File(parent, File(rel).name)
+            if (!parent.toPath().startsWith(root.toPath()) || !parent.isDirectory) return false
+            if (Files.isSymbolicLink(file.toPath())) return false
+            val temp = File(parent, ".${file.name}.${System.nanoTime()}.tmp")
+            try {
+                temp.writeText(value)
+                temp.setReadable(false, false)
+                temp.setWritable(false, false)
+                temp.setReadable(true, true)
+                temp.setWritable(true, true)
+                try {
+                    Files.move(temp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                } catch (_: AtomicMoveNotSupportedException) {
+                    Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                }
+                true
+            } finally {
+                temp.delete()
+            }
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
     }
 }
 

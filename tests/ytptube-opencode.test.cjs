@@ -54,7 +54,8 @@ test('opencode listens on loopback only and never takes its password from the mo
   assert.ok(!/0\.0\.0\.0|--mdns|--cors|--service/.test(run + JSON.stringify(opencode.env)));
   assert.equal(opencode.env.OPENCODE_DISABLE_AUTOUPDATE, '1', 'opencode reads its update setting only from the user config folder');
   assert.equal(opencode.env.OPENCODE_DISABLE_FREE_MODELS, '1', 'without this it sends code to opencode\'s free models with no provider configured');
-  assert.deepEqual(opencode.connection, {username: 'opencode', passwordFile: '/var/lib/opencode/.homedroid-password'});
+  assert.deepEqual(opencode.connection, {username: 'opencode', passwordFile: '/var/lib/opencode/.homedroid-password', rotatable: true});
+  assert.equal(opencode.funnel, false, 'the dashboard must never publish it with Funnel');
   assert.deepEqual(opencode.data, ['/var/lib/opencode']);
   assert.equal(opencode.storage.path, '/srv/opencode', 'default working folder is a module folder, not the phone');
 });

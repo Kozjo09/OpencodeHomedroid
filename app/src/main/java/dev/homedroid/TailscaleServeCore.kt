@@ -100,13 +100,15 @@ object TailscaleServeCore {
      * Funnel, and otherwise takes the first free public port. Returns the routes, or an error
      * message when no public port is left, as `routes to error`. Apps in [pendingLogin] (a first-run
      * login nobody has created yet, keyed by id to display name) are refused: the first visitor
-     * on the tailnet or internet would otherwise claim the admin account.
+     * on the tailnet or internet would otherwise claim the admin account. Apps in [funnelBlocked]
+     * (id to display name) may only use Tailnet: they must never be published on the internet.
      */
     fun validateAppRoutes(
         bodyAppRoutes: JSONObject,
         catalogPorts: Map<String, Int>,
         current: List<Route>,
         pendingLogin: Map<String, String> = emptyMap(),
+        funnelBlocked: Map<String, String> = emptyMap(),
     ): Pair<List<Route>, String?> {
         val wanted = bodyAppRoutes.keys().asSequence()
             .mapNotNull { app ->
@@ -118,6 +120,9 @@ object TailscaleServeCore {
             .toList()
         wanted.firstOrNull { it.app in pendingLogin }?.let {
             return emptyList<Route>() to pendingLoginError(pendingLogin.getValue(it.app))
+        }
+        wanted.firstOrNull { it.mode == "funnel" && it.app in funnelBlocked }?.let {
+            return emptyList<Route>() to funnelBlockedError(funnelBlocked.getValue(it.app))
         }
         // A Funnel route that already had a public listen keeps it, so saved URLs survive a save.
         val keep = current.filter { it.mode == "funnel" && it.listen in FUNNEL_PORTS }.associate { it.app to it.listen }
@@ -141,6 +146,10 @@ object TailscaleServeCore {
     /** Shown when an app route is saved before the app's first-run login exists. */
     fun pendingLoginError(appName: String) =
         "Create the $appName login on your local network before publishing it over Tailscale"
+
+    /** Shown when an app is marked tailnet-only but a Funnel route was requested. */
+    fun funnelBlockedError(appName: String) =
+        "$appName can only be opened inside your tailnet; public Funnel is not available for it"
 
     /** Shown when the two public Funnel listen ports are already spoken for. */
     const val TOO_MANY_PUBLIC_ROUTES = "Only two public app routes fit (ports 8443 and 10000)"

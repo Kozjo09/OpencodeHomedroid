@@ -79,6 +79,8 @@ class AppDef(
     val setupNotice: Boolean = false,
     /** Values read from files into `{name}` in [noticeText]: a generated login shown without being logged. */
     val noticeFields: List<NoticeField> = emptyList(),
+    /** Whether Tailscale Funnel may publish this app on the public internet (see its docs/security notes). */
+    val funnelAllowed: Boolean = true,
 ) {
     /** Supervisor names of this app's processes. */
     val serviceNames get() = if (services.isEmpty()) listOf(id) else services.map { "$id-${it.name}" }
@@ -182,8 +184,13 @@ class Apps(ctx: Context, private val paths: Paths) {
                     authSetup = authSetupSpec(o.optJSONObject("authSetup")),
                     setupNotice = o.optBoolean("setupNotice", false),
                     connection = o.optJSONObject("connection")?.let { connection ->
-                        ModuleConnection(connection.getString("username"), connection.getString("passwordFile"))
+                        ModuleConnection(
+                            connection.getString("username"),
+                            connection.getString("passwordFile"),
+                            connection.optBoolean("rotatable", false),
+                        )
                     },
+                    funnelAllowed = o.optBoolean("funnel", true),
                 )
             }
         }
